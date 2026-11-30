@@ -1,26 +1,24 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Header from "./components/Header";
 import DiseaseTabs from "./components/DiseaseTabs";
 import Filters from "./components/Filters";
-import Metrics from "./components/Metrics";
-import BrazilStateGrid from "./components/BrazilStateGrid";
-import EpidemiologyCharts from "./components/EpidemiologyCharts";
-import Ranking from "./components/Ranking";
 import InfoModal from "./components/InfoModal";
 import ChikungunyaDashboard from "./components/ChikungunyaDashboard";
 import MpoxDashboard from "./components/MpoxDashboard";
+import CovidDashboard from "./components/CovidDashboard";
 
 import {
   DEFAULT_FILTERS,
   DISEASES,
   PERIODS,
-  rowsFor,
   STATES
 } from "./data";
 
 import {
   buscarResumoCovid,
   buscarEstadosCovid,
+  buscarMunicipiosCovid,
+  buscarSerieCovid,
   buscarEstadosChikungunya,
   buscarSerieChikungunya,
   buscarFaixasEtariasChikungunya,
@@ -48,6 +46,8 @@ export default function App() {
   // COVID-19
   const [resumoCovid, setResumoCovid] = useState(null);
   const [estadosCovid, setEstadosCovid] = useState(null);
+  const [serieCovid, setSerieCovid] = useState(null);
+  const [municipiosCovid, setMunicipiosCovid] = useState(null);
   const [loadingCovid, setLoadingCovid] = useState(false);
   const [erroCovid, setErroCovid] = useState("");
 
@@ -60,17 +60,6 @@ export default function App() {
   const [dadosMpox, setDadosMpox] = useState(null);
   const [loadingMpox, setLoadingMpox] = useState(false);
   const [erroMpox, setErroMpox] = useState("");
-
-  // Dados simulados utilizados no dashboard demonstrativo de COVID
-  const rows = useMemo(
-    () => rowsFor(disease, filters.year, filters.period, filters.uf, filters.city),
-    [disease, filters]
-  );
-
-  const previous = useMemo(
-    () => rowsFor(disease, filters.year - 1, filters.period, filters.uf, filters.city),
-    [disease, filters]
-  );
 
   const place =
     filters.cityName ||
@@ -86,6 +75,9 @@ export default function App() {
 
     setResumoCovid(null);
     setEstadosCovid(null);
+    setSerieCovid(null);
+    setMunicipiosCovid(null);
+
     setDadosChikungunya(null);
     setDadosMpox(null);
 
@@ -107,6 +99,9 @@ export default function App() {
 
     setResumoCovid(null);
     setEstadosCovid(null);
+    setSerieCovid(null);
+    setMunicipiosCovid(null);
+
     setDadosChikungunya(null);
     setDadosMpox(null);
 
@@ -180,13 +175,26 @@ export default function App() {
       setLoadingCovid(true);
 
       try {
-        const [resumo, estados] = await Promise.all([
-          buscarResumoCovid(),
-          buscarEstadosCovid()
+        const ano = filtrosAplicados.year;
+        const uf = filtrosAplicados.uf || "";
+        const municipio = filtrosAplicados.city || "";
+
+        const [
+          resumo,
+          estados,
+          serie,
+          municipios
+        ] = await Promise.all([
+          buscarResumoCovid(ano, uf, municipio),
+          buscarEstadosCovid(ano, uf, municipio),
+          buscarSerieCovid(ano, uf, municipio),
+          buscarMunicipiosCovid(ano, uf, municipio)
         ]);
 
         setResumoCovid(resumo);
         setEstadosCovid(estados);
+        setSerieCovid(serie);
+        setMunicipiosCovid(municipios);
 
         setConsultaRealizada(true);
       } catch (erro) {
@@ -248,6 +256,9 @@ export default function App() {
 
     setResumoCovid(null);
     setEstadosCovid(null);
+    setSerieCovid(null);
+    setMunicipiosCovid(null);
+
     setDadosChikungunya(null);
     setDadosMpox(null);
 
@@ -286,6 +297,7 @@ export default function App() {
             setDraft={setDraft}
             onApply={applyFilters}
             onClear={clearFilters}
+            disease={disease}
           />
 
           {erroFiltro && (
@@ -296,15 +308,16 @@ export default function App() {
         </div>
 
         {/* INTEGRAÇÃO COVID */}
-        {disease === "covid" && consultaRealizada && (
+        {disease === "covid" && consultaRealizada && !erroCovid && (
           <section className="notice" aria-live="polite">
             <strong>Integração com dados reais de COVID-19</strong>
 
-            {loadingCovid && <p>Consultando o backend...</p>}
+            <p>
+              Dados recebidos do backend com sucesso.
+              4 consultas realizadas.
+            </p>
 
-            {erroCovid && <p>{erroCovid}</p>}
-
-            {resumoCovid && !loadingCovid && (
+            {resumoCovid && (
               <>
                 <p>
                   <strong>Casos:</strong>{" "}
@@ -322,26 +335,20 @@ export default function App() {
 
                 <p>
                   <strong>Estados monitorados:</strong>{" "}
-                  {resumoCovid.estados_monitorados}
+                  {resumoCovid.estados_monitorados ?? 0}
                 </p>
 
                 <p>
                   <strong>Municípios monitorados:</strong>{" "}
-                  {resumoCovid.municipios_monitorados}
+                  {resumoCovid.municipios_monitorados ?? 0}
                 </p>
-
-                <p>
-                  <strong>Estados retornados:</strong>{" "}
-                  {estadosCovid?.length ?? 0}
-                </p>
-
-                <small>
-                  Os indicadores acima são retornados pelo backend.
-                  As visualizações abaixo ainda utilizam dados
-                  demonstrativos.
-                </small>
               </>
             )}
+
+            <small>
+              As visualizações abaixo utilizam dados retornados
+              pelo backend.
+            </small>
           </section>
         )}
 
@@ -475,12 +482,12 @@ export default function App() {
           </>
         )}
 
-        {/* DASHBOARD DEMONSTRATIVO DE COVID-19 */}
+        {/* DASHBOARD REAL DE COVID-19 */}
         {disease === "covid" && (
           <>
             {loadingCovid && (
               <section className="notice" aria-live="polite">
-                <p>Consultando dados de COVID-19...</p>
+                <p>Consultando dados reais de COVID-19...</p>
               </section>
             )}
 
@@ -490,73 +497,21 @@ export default function App() {
               </section>
             )}
 
-            {consultaRealizada && (
-              <>
-                {/* INDICADORES DEMONSTRATIVOS */}
-                <Metrics
-                  rows={rows}
-                  previous={previous}
-                  year={filters.year}
+            {consultaRealizada &&
+              resumoCovid &&
+              estadosCovid &&
+              serieCovid &&
+              municipiosCovid &&
+              !loadingCovid &&
+              !erroCovid && (
+                <CovidDashboard
+                  resumo={resumoCovid}
+                  estados={estadosCovid}
+                  serie={serieCovid}
+                  municipios={municipiosCovid}
+                  filters={filters}
                 />
-
-                {/* MAPA */}
-                <section aria-labelledby="map-heading">
-                  <div className="section-heading">
-                    <h2 id="map-heading">
-                      Distribuição epidemiológica por UF
-                    </h2>
-
-                    <p>
-                      Destaque geográfico conforme o estado
-                      selecionado nos filtros.
-                    </p>
-                  </div>
-
-                  <BrazilStateGrid
-                    disease={disease}
-                    filters={filters}
-                  />
-                </section>
-
-                {/* GRÁFICOS */}
-                <section aria-labelledby="charts-heading">
-                  <div className="section-heading">
-                    <h2 id="charts-heading">
-                      Análise temporal e comparativa
-                    </h2>
-
-                    <p>
-                      Gráficos demonstrativos da análise epidemiológica.
-                    </p>
-                  </div>
-
-                  <EpidemiologyCharts
-                    rows={rows}
-                    previous={previous}
-                    filters={filters}
-                    disease={disease}
-                  />
-                </section>
-
-                {/* RANKING */}
-                <section aria-labelledby="ranking-heading">
-                  <div className="section-heading">
-                    <h2 id="ranking-heading">
-                      Ranking epidemiológico
-                    </h2>
-
-                    <p>
-                      Clique nos títulos para ordenar as colunas.
-                    </p>
-                  </div>
-
-                  <Ranking
-                    rows={rows}
-                    previous={previous}
-                  />
-                </section>
-              </>
-            )}
+              )}
           </>
         )}
 

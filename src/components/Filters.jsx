@@ -4,10 +4,33 @@ import { STATES, PERIODS } from "../data";
 const API_IBGE =
   "https://servicodados.ibge.gov.br/api/v1/localidades";
 
-export default function Filters({ draft, setDraft, onApply, onClear }) {
+const ESTADOS_NORDESTE = [
+  "AL", "BA", "CE", "MA", "PB", "PE", "PI", "RN", "SE"
+];
+
+const ANOS_COVID = [2020, 2021, 2022];
+const ANOS_OUTRAS_DOENCAS = [2023, 2024, 2025];
+
+export default function Filters({
+  draft,
+  setDraft,
+  onApply,
+  onClear,
+  disease
+}) {
   const [municipios, setMunicipios] = useState([]);
   const [carregandoMunicipios, setCarregandoMunicipios] = useState(false);
   const [erroMunicipios, setErroMunicipios] = useState("");
+
+  const isCovid = String(disease).toLowerCase().includes("covid");
+
+  const estadosDisponiveis = isCovid
+    ? STATES.filter(state => ESTADOS_NORDESTE.includes(state[0]))
+    : STATES;
+
+  const anosDisponiveis = isCovid
+    ? ANOS_COVID
+    : ANOS_OUTRAS_DOENCAS;
 
   // Carrega municípios quando o estado é selecionado
   useEffect(() => {
@@ -26,7 +49,6 @@ export default function Filters({ draft, setDraft, onApply, onClear }) {
       setMunicipios([]);
 
       try {
-        // Busca os estados no IBGE para obter o código numérico da UF
         const respostaEstados = await fetch(
           `${API_IBGE}/estados`
         );
@@ -45,7 +67,6 @@ export default function Filters({ draft, setDraft, onApply, onClear }) {
           throw new Error("Estado não encontrado na API do IBGE.");
         }
 
-        // Busca os municípios do estado selecionado
         const respostaMunicipios = await fetch(
           `${API_IBGE}/estados/${estadoSelecionado.id}/municipios`
         );
@@ -81,6 +102,18 @@ export default function Filters({ draft, setDraft, onApply, onClear }) {
     };
   }, [draft.uf]);
 
+  // Evita manter um estado fora do Nordeste quando COVID é selecionado
+  useEffect(() => {
+    if (isCovid && draft.uf && !ESTADOS_NORDESTE.includes(draft.uf)) {
+      setDraft(prev => ({
+        ...prev,
+        uf: "",
+        city: "",
+        cityName: ""
+      }));
+    }
+  }, [isCovid, draft.uf, setDraft]);
+
   return (
     <div className="filters">
       <p className="section-label">Filtros de consulta</p>
@@ -101,7 +134,7 @@ export default function Filters({ draft, setDraft, onApply, onClear }) {
               })
             }
           >
-            {[2023, 2024, 2025].map(year => (
+            {anosDisponiveis.map(year => (
               <option key={year} value={year}>
                 {year}
               </option>
@@ -127,12 +160,18 @@ export default function Filters({ draft, setDraft, onApply, onClear }) {
           >
             <option value="">Brasil — todas as UFs</option>
 
-            {STATES.map(state => (
+            {estadosDisponiveis.map(state => (
               <option key={state[0]} value={state[0]}>
                 {state[1]} ({state[0]})
               </option>
             ))}
           </select>
+
+          {isCovid && (
+            <small>
+              Dados disponíveis: Região Nordeste.
+            </small>
+          )}
         </div>
 
         {/* Município */}

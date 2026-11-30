@@ -14,23 +14,38 @@ async function requisicao(endpoint) {
 // COVID-19
 // ==============================
 
-export function buscarResumoCovid() {
-    return requisicao("/api/covid/resumo");
+// Monta os filtros de COVID-19
+function montarFiltrosCovid(ano, uf, municipio) {
+    const parametros = new URLSearchParams();
+
+    if (ano) parametros.set("ano", ano);
+    if (uf) parametros.set("uf", uf);
+    if (municipio) parametros.set("municipio", municipio);
+
+    return `?${parametros.toString()}`;
 }
 
-export function buscarEstadosCovid() {
-    return requisicao("/api/covid/estados");
-}
-
-export function buscarMunicipiosCovid(uf = "") {
+export function buscarResumoCovid(ano, uf = "", municipio = "") {
     return requisicao(
-        `/api/covid/municipios${uf ? `?uf=${uf}` : ""}`
+        `/api/covid/resumo${montarFiltrosCovid(ano, uf, municipio)}`
     );
 }
 
-export function buscarSerieCovid(uf = "") {
+export function buscarEstadosCovid(ano, uf = "", municipio = "") {
     return requisicao(
-        `/api/covid/serie-temporal${uf ? `?uf=${uf}` : ""}`
+        `/api/covid/estados${montarFiltrosCovid(ano, uf, municipio)}`
+    );
+}
+
+export function buscarMunicipiosCovid(ano, uf = "", municipio = "") {
+    return requisicao(
+        `/api/covid/municipios${montarFiltrosCovid(ano, uf, municipio)}`
+    );
+}
+
+export function buscarSerieCovid(ano, uf = "", municipio = "") {
+    return requisicao(
+        `/api/covid/serie-temporal${montarFiltrosCovid(ano, uf, municipio)}`
     );
 }
 
