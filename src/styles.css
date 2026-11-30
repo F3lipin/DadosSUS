@@ -233,16 +233,24 @@ main {
     justify-content:space-between;
     gap:12px;
     align-items:center;
-    margin:23px 0 13px;
+    margin:0;
+    padding:0 0 14px;
+    border-bottom:1px solid var(--border);
 }
 .context h2 {
-    font-size:18px;
+    font-size:20px;
     margin:0;
     color:var(--navy);
 }
 .context span {
-    font-size:12px;
+    font-size:11px;
     color:var(--muted);
+    text-align:right;
+}
+.dashboard-metrics {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
+    gap:12px;
 }
 .metrics {
     display:grid;
@@ -629,6 +637,10 @@ footer {
     .context {
         align-items:flex-start;
         flex-direction:column;
+    }
+
+    .context span {
+        text-align:left;
     }
 
 }

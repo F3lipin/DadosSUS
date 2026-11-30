@@ -8,10 +8,7 @@ import MpoxDashboard from "./components/MpoxDashboard";
 import CovidDashboard from "./components/CovidDashboard";
 
 import {
-  DEFAULT_FILTERS,
-  DISEASES,
-  PERIODS,
-  STATES
+  DEFAULT_FILTERS
 } from "./data";
 
 import {
@@ -60,12 +57,6 @@ export default function App() {
   const [dadosMpox, setDadosMpox] = useState(null);
   const [loadingMpox, setLoadingMpox] = useState(false);
   const [erroMpox, setErroMpox] = useState("");
-
-  const place =
-    filters.cityName ||
-    filters.city ||
-    STATES.find(state => state[0] === filters.uf)?.[1] ||
-    "Brasil";
 
   // Troca de doença
   function handleDiseaseChange(novaDoenca) {
@@ -421,15 +412,6 @@ export default function App() {
             </small>
           </section>
         )}
-
-        {/* CONTEXTO */}
-        <div className="context">
-          <h2>Indicadores · {DISEASES[disease].name}</h2>
-
-          <span>
-            {place} · {filters.year} · {PERIODS[filters.period][0]}
-          </span>
-        </div>
 
         {/* DASHBOARD REAL DE CHIKUNGUNYA */}
         {disease === "chikungunya" && (

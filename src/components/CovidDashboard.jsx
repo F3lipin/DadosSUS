@@ -424,7 +424,7 @@ export default function CovidDashboard({
 
       <div className="context">
         <h2 id="covid-real-heading">
-          Análise real · COVID-19
+          COVID-19
         </h2>
 
         <span>
@@ -448,7 +448,7 @@ export default function CovidDashboard({
 
       {/* INDICADORES */}
 
-      <div
+      <div className="dashboard-metrics"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",

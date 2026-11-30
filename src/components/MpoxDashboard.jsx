@@ -379,7 +379,7 @@ export default function MpoxDashboard({ dados }) {
 
       <div className="context">
         <h2 id="mpox-real-heading">
-          Análise real · Mpox
+          Mpox
         </h2>
 
         <span>
@@ -403,7 +403,7 @@ export default function MpoxDashboard({ dados }) {
 
       {/* INDICADORES */}
 
-      <div
+      <div className="dashboard-metrics"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",

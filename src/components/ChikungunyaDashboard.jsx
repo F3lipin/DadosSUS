@@ -343,7 +343,7 @@ export default function ChikungunyaDashboard({ dados, filters }) {
 
       <div className="context">
         <h2 id="chikungunya-real-heading">
-          Análise real · Chikungunya
+          Chikungunya
         </h2>
 
         <span>
@@ -367,7 +367,7 @@ export default function ChikungunyaDashboard({ dados, filters }) {
 
       {/* INDICADORES */}
 
-      <div
+      <div className="dashboard-metrics"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
