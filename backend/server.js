@@ -2,7 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { pool } from "./db.js";
-import mpoxAnaliseRouter from "./mpox-analise.js";
+import mpoxAnaliseRouter from "./rotas/mpox.js";
+import chikungunyaRouter from "./rotas/chikungunya.js";
 
 dotenv.config();
 
@@ -13,6 +14,7 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 app.use("/api/mpox", mpoxAnaliseRouter);
+app.use("/api/chikungunya", chikungunyaRouter);
 
 // Rota inicial
 app.get("/", (req, res) => {

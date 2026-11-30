@@ -1,40 +1,95 @@
 const API_URL = "http://localhost:3001";
 
-// Função central para realizar requisições ao backend
 async function requisicao(endpoint) {
-  const resposta = await fetch(`${API_URL}${endpoint}`);
+    const resposta = await fetch(`${API_URL}${endpoint}`);
 
-  if (!resposta.ok) {
-    throw new Error(`Erro na requisição: ${resposta.status}`);
-  }
+    if (!resposta.ok) {
+        throw new Error(`Erro na requisição: ${resposta.status}`);
+    }
 
-  return resposta.json();
+    return resposta.json();
 }
 
-// Resumo geral de COVID-19
+// ==============================
+// COVID-19
+// ==============================
+
 export function buscarResumoCovid() {
-  return requisicao("/api/covid/resumo");
+    return requisicao("/api/covid/resumo");
 }
 
-// Dados de COVID-19 agrupados por estado
 export function buscarEstadosCovid() {
-  return requisicao("/api/covid/estados");
+    return requisicao("/api/covid/estados");
 }
 
-// Dados de COVID-19 dos municípios
 export function buscarMunicipiosCovid(uf = "") {
-  const endpoint = uf
-    ? `/api/covid/municipios?uf=${encodeURIComponent(uf)}`
-    : "/api/covid/municipios";
-
-  return requisicao(endpoint);
+    return requisicao(
+        `/api/covid/municipios${uf ? `?uf=${uf}` : ""}`
+    );
 }
 
-// Série temporal de COVID-19
 export function buscarSerieCovid(uf = "") {
-  const endpoint = uf
-    ? `/api/covid/serie-temporal?uf=${encodeURIComponent(uf)}`
-    : "/api/covid/serie-temporal";
+    return requisicao(
+        `/api/covid/serie-temporal${uf ? `?uf=${uf}` : ""}`
+    );
+}
 
-  return requisicao(endpoint);
+// ==============================
+// CHIKUNGUNYA
+// ==============================
+
+export function buscarEstadosChikungunya(ano, municipio) {
+    return requisicao(
+        `/api/chikungunya/estados?nu_ano=${ano}&id_municipic=${municipio}`
+    );
+}
+
+export function buscarSerieChikungunya(ano, municipio) {
+    return requisicao(
+        `/api/chikungunya/serie-temporal?nu_ano=${ano}&id_municipic=${municipio}`
+    );
+}
+
+export function buscarFaixasEtariasChikungunya(ano, municipio) {
+    return requisicao(
+        `/api/chikungunya/faixas-etarias?nu_ano=${ano}&id_municipic=${municipio}`
+    );
+}
+
+export function buscarSintomasChikungunya(ano, municipio) {
+    return requisicao(
+        `/api/chikungunya/sintomas?nu_ano=${ano}&id_municipic=${municipio}`
+    );
+}
+
+export function buscarClassificacaoEvolucaoChikungunya(ano, municipio) {
+    return requisicao(
+        `/api/chikungunya/classificacao-evolucao?nu_ano=${ano}&id_municipic=${municipio}`
+    );
+}
+
+export function buscarSexoChikungunya(ano, municipio) {
+    return requisicao(
+        `/api/chikungunya/sexo?nu_ano=${ano}&id_municipic=${municipio}`
+    );
+}
+
+// ==============================
+// MPOX
+// ==============================
+
+export function buscarEstadosMpox() {
+    return requisicao("/api/mpox/estados");
+}
+
+export function buscarSerieMpox() {
+    return requisicao("/api/mpox/serie-temporal");
+}
+
+export function buscarFaixasEtariasMpox() {
+    return requisicao("/api/mpox/faixas-etarias");
+}
+
+export function buscarSintomasMpox() {
+    return requisicao("/api/mpox/sintomas");
 }
